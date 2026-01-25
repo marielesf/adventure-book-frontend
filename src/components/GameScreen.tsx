@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { BookDetail, Options, Sections } from '../types/types';
+import type {
+  BookDetail,
+  Consequence,
+  Options,
+  Sections,
+} from '../types/types';
 import { SectionHeader } from './SectionHeader';
+import { GameModal } from './GameModal';
+import { Heart, Trophy } from 'lucide-react';
 
 interface BookReaderProps {
   bookName: string;
@@ -61,53 +68,79 @@ export function GameScreen({ bookName, onBackToLibrary }: BookReaderProps) {
     sections: [],
   });
   const [currentSection, setCurrentSection] = useState<Sections | null>(null);
+  const [lives, setLives] = useState(10);
+  const [islivesModal, setIsLivesModal] = useState(false);
+  const [isGameOver, setIsGameOver] = useState(false);
+  const [modalMessage, setModalMessage] = useState('');
+
+  function loseLife(numberOfLives: number) {
+    setLives((prev) => Math.max(prev - numberOfLives, 0));
+  }
+
+  function gainLife(numberOfLives: number) {
+    setLives((prev) => prev + numberOfLives);
+  }
+
+  function handleConsequence(consequence: Consequence) {
+    if (!consequence || consequence.type === 'NONE') return;
+    if (consequence.type === 'LOSE_HEALTH') {
+      loseLife(consequence.value);
+    } else if (consequence.type === 'GAIN_HEALTH') {
+      gainLife(consequence.value);
+    }
+    setModalMessage(consequence.text);
+    setIsLivesModal(true);
+  }
+
+  function gameEnded() {
+    setModalMessage('The End. Returning to Library.');
+    setIsGameOver(true);
+  }
+
+  function handleChoice(option: Options) {
+    const nextSection = book.sections.find(
+      (section) => section.id === option.gotoId,
+    );
+    if (!nextSection) return;
+    if (nextSection.type === 'END') {
+      gameEnded();
+      return;
+    }
+    handleConsequence(option.consequence);
+    setCurrentSection(nextSection);
+  }
 
   useEffect(() => {
     async function fetchBook() {
       try {
         const res = await fetch(`/service/books/${bookName}`);
         const data: BookDetail = await res.json();
-
         validateBook(data);
-
         setBook(data);
         setCurrentSection(
           data.sections.find((section) => section.type === 'BEGIN') || null,
         );
       } catch (error) {
-        console.log(error);
-        alert('Error loading book. Returning to Library.');
-        onBackToLibrary();
+        console.error(error);
+        setLoading(false);
+        setLives(0);
+        setModalMessage('Error loading book. Returning to Library.');
+        setIsGameOver(true);
       } finally {
         setLoading(false);
       }
     }
-
     fetchBook();
   }, [bookName, onBackToLibrary]);
 
-  function handleChoice(option: Options) {
-    const nextSection = book.sections.find(
-      (section) => section.id === option.gotoId,
-    );
-
-    if (!nextSection) return;
-
-    if (nextSection.type === 'END') {
-      alert('The End. Returning to Library.');
-      onBackToLibrary();
-      return;
+  useEffect(() => {
+    if (lives <= 0) {
+      gameEnded();
     }
-
-    setCurrentSection(nextSection);
-  }
+  }, [lives]);
 
   if (loading) {
     return <div>Loading book...</div>;
-  }
-
-  if (!currentSection) {
-    return <div>Invalid book structure</div>;
   }
 
   return (
@@ -121,13 +154,13 @@ export function GameScreen({ bookName, onBackToLibrary }: BookReaderProps) {
           </h1>
 
           <p className="text-base sm:text-lg text-stone-700 leading-relaxed mb-10">
-            {currentSection.text}
+            {currentSection?.text}
           </p>
 
           <h2 className="text-xl text-stone-800 mb-6">What do you choose?</h2>
 
           <div className="space-y-4">
-            {currentSection.options.map((choice, index) => (
+            {currentSection?.options.map((choice, index) => (
               <button
                 key={index}
                 onClick={() => handleChoice(choice)}
@@ -146,6 +179,24 @@ export function GameScreen({ bookName, onBackToLibrary }: BookReaderProps) {
           </div>
         </div>
       </main>
+      <GameModal
+        isOpen={islivesModal}
+        title="Lives Update"
+        message={modalMessage}
+        value={lives}
+        icon={<Heart className="w-8 h-8 text-red-500" />}
+        onClose={() => setIsLivesModal(false)}
+      />
+
+      <GameModal
+        isOpen={isGameOver}
+        title="Game Over"
+        message={modalMessage}
+        value={lives > 0 ? `Final score: ${lives}` : undefined}
+        icon={<Trophy className="w-5 h-5 text-stone-700" />}
+        actionLabel="Back to Library"
+        onClose={onBackToLibrary}
+      />
     </div>
   );
 }

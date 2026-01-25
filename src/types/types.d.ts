@@ -20,7 +20,7 @@ export interface BookDetail extends Book {
 export interface Options {
   description: string;
   gotoId: number;
-  consequence: [];
+  consequence: Consequence;
 }
 
 export interface Sections {
@@ -28,4 +28,10 @@ export interface Sections {
   text: string;
   type: string;
   options: Options[];
+}
+
+export interface Consequence {
+  type: string;
+  value: number;
+  text: string;
 }
