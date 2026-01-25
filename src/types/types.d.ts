@@ -35,3 +35,11 @@ export interface Consequence {
   value: number;
   text: string;
 }
+
+type ModalType = 'NONE' | 'LIVES' | 'GAME_OVER';
+
+export interface ModalState {
+  type: ModalType;
+  message: string;
+  hasError?: boolean;
+}

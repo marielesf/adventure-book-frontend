@@ -67,9 +67,7 @@ function App() {
     setSelectedBook(null);
   };
 
-  // Se tem livro selecionado, mostra APENAS GameScreen (redirect)
   if (selectedBook) {
-    // console.log('Selected book in App:', selectedBook);
     return (
       <GameScreen
         bookName={selectedBook.path}
@@ -109,8 +107,8 @@ function App() {
 
         <section>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredBooks.map((book) => (
-              <Card book={book} onBeginQuest={handleBeginQuest} />
+            {filteredBooks.map((book, index) => (
+              <Card key={index} book={book} onBeginQuest={handleBeginQuest} />
             ))}
           </div>
 
