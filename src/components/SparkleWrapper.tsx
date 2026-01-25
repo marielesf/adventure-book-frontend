@@ -1,25 +1,30 @@
 import { Sparkle } from 'lucide-react';
 
-export const SparkleWrapper = () => {
+export const SparkleWrapper = ({ size = 7, className = '' }) => {
   return (
-    <div className="relative">
+    <div className="relative flex items-center justify-center w-16 h-16">
       <Sparkle
-        className="absolute -top-2 -left-3 h-5 w-5"
+        size={size}
         fill="#fadd39"
         stroke="#fe9a00"
-        strokeWidth="2"
+        strokeWidth={0.5}
+        className={`absolute scale-x-[8] scale-y-[2] ${className}`}
       />
+
       <Sparkle
-        className="h-12 w-12 "
+        size={size}
         fill="#fadd39"
         stroke="#fe9a00"
-        strokeWidth="1"
+        strokeWidth={0.5}
+        className={`absolute scale-y-[8] scale-x-[2] ${className}`}
       />
+
       <Sparkle
-        className="absolute bottom-0 -left-1 h-4 w-4"
+        size={size}
         fill="#fadd39"
         stroke="#fe9a00"
-        strokeWidth="2"
+        strokeWidth={0}
+        className={`absolute scale-[4] ${className}`}
       />
     </div>
   );
