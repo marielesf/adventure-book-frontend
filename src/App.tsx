@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { BookOpen } from 'lucide-react';
-import type { Book } from './types/types';
+import type { BookSummary } from './types/types';
 import booksImage from './assets/booksImage.jpeg';
 import { Card } from './components/Card';
 import { capitalizeFirstLetter } from './utils';
 import { SearchAndFilters } from './components/SearchAndFilters';
 import { Header } from './components/Header';
+import { GameScreen } from './components/GameScreen';
 
 function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
-  const [adventureBooks, setAdventureBooks] = useState<Book[]>([]);
+  const [adventureBooks, setAdventureBooks] = useState<BookSummary[]>([]);
+  const [selectedBook, setSelectedBook] = useState<BookSummary | null>(null);
 
   const url = '/service/books';
 
@@ -56,7 +58,25 @@ function App() {
     'Medium',
     'Hard',
   ];
-  console.log('Rendered data:', adventureBooks);
+
+  const handleBeginQuest = (book: BookSummary) => {
+    setSelectedBook(book);
+  };
+
+  const handleBackToLibrary = () => {
+    setSelectedBook(null);
+  };
+
+  // Se tem livro selecionado, mostra APENAS GameScreen (redirect)
+  if (selectedBook) {
+    // console.log('Selected book in App:', selectedBook);
+    return (
+      <GameScreen
+        bookName={selectedBook.path}
+        onBackToLibrary={handleBackToLibrary}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-stone-100">
@@ -73,19 +93,24 @@ function App() {
             </h2>
           </div>
           <p className="text-base sm:text-lg text-stone-500 max-w-3xl mx-auto">
-            Choose your next adventure from our collection of interactive
-            tales. Each book offers unique paths and multiple endings based on
-            your choices.
+            Choose your next adventure from our collection of interactive tales.
+            Each book offers unique paths and multiple endings based on your
+            choices.
           </p>
         </section>
 
-        <SearchAndFilters searchQuery={searchQuery} onSearchChange={setSearchQuery} filterOptions={filterOptions} activeFilters={activeFilters} onToggleFilter={toggleFilter}
+        <SearchAndFilters
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          filterOptions={filterOptions}
+          activeFilters={activeFilters}
+          onToggleFilter={toggleFilter}
         />
 
         <section>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredBooks.map((book) => (
-              <Card book={book} />
+              <Card book={book} onBeginQuest={handleBeginQuest} />
             ))}
           </div>
 

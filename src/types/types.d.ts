@@ -1,11 +1,31 @@
-export interface Book {
-  id: number;
+interface Book {
   title: string;
   author: string;
-  summary: string;
   difficulty: string;
   type: string;
+}
+
+export interface BookSummary extends Book {
+  summary: string;
   duration: string;
   chapters: number;
   tags: string[];
+  path: string;
+}
+
+export interface BookDetail extends Book {
+  sections: Sections[];
+}
+
+export interface Options {
+  description: string;
+  gotoId: number;
+  consequence: [];
+}
+
+export interface Sections {
+  id: number;
+  text: string;
+  type: string;
+  options: Options[];
 }
